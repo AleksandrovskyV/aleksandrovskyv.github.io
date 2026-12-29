@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+<meta name="description" content="Пошаговый процесс подготовки карт в Houdini для Cinema 4D, используя Mapshaper и Overpass">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Подготовка карт для проекта Houdini</title>
+
+<meta property="og:title" content="Подготовка карт для проекта Houdini">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aleksandrovskyv.github.io/globe">
+<meta property="og:description" content="Пошаговый процесс подготовки карт в Houdini для Cinema 4D, используя Mapshaper и Overpass">
+<meta property="og:image" content="https://aleksandrovskyv.github.io/content/cover/globe.jpg">
+<meta property="og:image:secure_url" content="https://aleksandrovskyv.github.io/content/cover/globe.jpg">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Подготовка карт для проекта Houdini">
+<meta name="twitter:description" content="Пошаговый процесс подготовки карт в Houdini для Cinema 4D, используя Mapshaper и Overpass">
+<meta name="twitter:image" content="https://aleksandrovskyv.github.io/content/cover/globe.jpg">
+<meta name="twitter:site" content="@AleksandrovskyV">
+
+<link rel="canonical" href="https://aleksandrovskyv.github.io/globe">
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Подготовка карт для проекта Houdini",
+    "description": "Пошаговый процесс подготовки карт в Houdini для Cinema 4D, используя Mapshaper и Overpass",
+    "image": "https://aleksandrovskyv.github.io/content/cover/globe.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "AleksandrovskyV"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://aleksandrovskyv.github.io/globe"
+    },
+    "keywords": "globe, houdini, cinema4d, mapshaper, osm, overpass, карта, глобус, проект, hip"
+  }
+</script>
+
+
+<link rel="stylesheet" href="https://aleksandrovskyv.github.io/GitpubPreview/assets/jekyll-theme-primer.css">
+<style>
+  .promo-banner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1334 / 557;
+    overflow: hidden;
+    display: block;
+    background: #0b1622; /* фоновый цвет до загрузки картинки */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .promo-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .promo-overlay {
+    position: absolute;
+    right: 2%;
+    bottom: 5%;
+    text-align: right;
+    z-index: 2;
+  }
+
+  /* Некликабельный текст */
+  .promo-label {
+    display: block;
+    color: rgba(164, 200, 255, 0.45);
+    font-size: clamp(12px, 1.5vw, 18px);
+    line-height: 1.2;
+    user-select: none; /* запрещает выделение, если нужно */
+  }
+
+  /* Кликабельная ссылка */
+  .promo-link {
+    display: inline-block;
+    color: #9ba1a9;
+    font-size: clamp(14px, 1.8vw, 17px);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .promo-link:hover {
+    opacity: 0.5;
+  }
+
+summary {
+  text-decoration: underline !important;
+  text-decoration-color: grey !important;
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  html {
+    zoom: 0.7; 
+  }
+  .markdown-body{
+    font-size: 13px; 
+  }
+}
+
+</style>
+</head>
+
+<div class="container-lg px-3 my-5 markdown-body">
+<h1><a href="">Houdini Project: Earth Maps</a></h1>
+<div class="promo-banner">
+  <img src="https://aleksandrovskyv.github.io/content/img/promotion_globe.jpg" alt="Promotion 2018 Earth Styleframe">
+  <div class="promo-overlay">
+    <span class="promo-label">styleframe</span>
+    <a href="https://www.behance.net/gallery/86101897/PROMOTION-2018" class="promo-link">PROMOTION 2018</a>
+  </div>
+</div>
+<br>
+<p><em>" - Где данные, Билли?"</em></p>
+<p>Внезапно мне потребовалась векторные карты для CGI визуализации.</p>
+<div></div>
+<p>В следствии, что файлов под рукой у меня не было - мне пришлось обновить в памяти процесс создания подобных "карт",
+естественно вспомнив легендарную статью vitsly из <a href="http://vitsly.livejournal.com/11479.html" rel="nofollow">жж</a>, где его основным DCC пакетом выступал <strong>3Ds Max</strong> в связке с <strong>GIS</strong>.
+Статья, при её первом чтении, воспринималась мной как набор алхимических инструкций, а в последствии моим стеком
+программного обеспечения для работы с 3D графикой займут <strong>Cinema 4D</strong> и <strong>Houdini</strong>.</p>
+<p>Уже после выполненной задачи, я решил возобновить в памяти эту статью, что была недоступна из моего браузера.
+Найдя её <a href="https://web.archive.org/web/20180129103927/http://vitsly.livejournal.com/11479.html" rel="nofollow">копию</a> в вебархиве, что успела потерять изображения, я осознал, что буквально повторил все описанные в ней шаги.
+В связи с использованием другого программного стека, а также фактом потерянной части великой статьи, я решил
+записать свой процесс. Вдруг кому-то и пригодится :)</p>
+<hr>
+<details><summary>0. Shapefiles</summary><br>
+<p>На старте мне были нужны векторные карты, поиск которых обычно ведёт на сайт <a href="https://www.naturalearthdata.com" rel="nofollow">naturalearthdata</a><br>
+Каждый архив там содержит данные в формате Shapefile для GIS программ, что требовались мне в <strong>.svg</strong><br>
+Искав способы конвертации я нашёл веб версию Mapshaper и в процессе закидывал в него <strong>.shp</strong> + <strong>.dbf</strong></p>
+<details><summary>... пример архива с naturalearthdata</summary><br> 
+<p><a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/" rel="nofollow">ne_10m_admin_0_countries.zip</a><br>
+<code>- #####.shp</code> - контуры стран, регионов и т.д.<br>
+<code>- #####.dbf</code> - прилагаемая база данных с информацией об этих контурах. <br></p>
+<p><code>- #####.shx</code> - индексы связки между объектом и базой<br>
+<code>- #####.cpg</code> - кодировка текста<br>
+<code>- #####.prj</code> - тип используемой проекции<br>
+<code>- #####.README.html</code> - напоминалка</p>
+<p>* Данные в равнопромежуточной проекции ( equirectangular / wgs84 )<br></p>
+</details><br>
+<p>Держа в голове, что все данные представлены равнопромежуточной проекцией,<br>
+которую я планировал менять в Houdini, — попутно <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-graticules/" rel="nofollow">стащил файл</a> с прямоугольной рамкой (bounding box).<br>
+Просто докидывал его слоем в Mapshaper, чтобы любой экспорт в <strong>.svg</strong> сохранял контуры на холсте<br>
+полной развёртки глобуса с соотношением сторон <strong>2:1</strong></p>
+<p>Также в интернете можно найти данные вида <strong>.geojson</strong>, как пример: <a href="https://gist.github.com/LC43/5d6a009d83172d308a01a1c864b71e68">карта регионов аэроконтроля</a>,<br>
+что спокойно открываются в mapshaper. Исправить их неточность можно в Houdini...<br>
+Или если совсем крут, используя <a href="https://geojson.io/" rel="nofollow">https://geojson.io/</a></p>
+<hr>
+</details>
+<details><summary>1. Работа с Mapshaper</summary><br>
+<p><strong>Mapshaper</strong> - <a href="https://mapshaper.org/" rel="nofollow">Web</a> / <a href="https://github.com/mbloch/mapshaper">Github</a> / <a href="https://mapshaper.org/docs/reference.html" rel="nofollow">Console Commands</a></p>
+<details><summary>Крутые возможности</summary><br>
+<p>- наличие веб версии<br>
+- просмотр векторных и растровых географических форматов<br>
+- конвертация в нужную проекцию через консольную команду<br>
+- возможность создать скрипт и переиспользовать его (шаблонная перекраска)<br>
+- наличие CLI версии и гит-репозитории ( т.е. можно собрать локально )<br></p>
+</details>
+<details><summary>Вспомогательные команды</summary><br> 
+<p>Отобразить какие значения есть в .dbf: <code>-info</code><br>
+Вывести информацию объекта через поле: <code>-inspect "wikidataid == 'Q748093'"</code></p>
+<p>Отбразить конкретную страну: <code>-filter "admin == 'Russia'"</code><br>
+или несколько: <code>-filter "admin == 'Russia' || admin == 'Belarus'"</code></p>
+<blockquote>
+<p>Эта команда удаляет остальные страны имей ввиду *<br>
+используй <strong>undo</strong> чтоб вернуться<br></p>
+</blockquote>
+<p>По умолчанию команда применяется на текущий активный слой.<br>
+Но можно уточнить аргументом, "на все": <code>-proj ...... target=*</code><br>
+На две выбранные: <code>-style fill-opacity=0 target=eez_12nm_v4,eez_24nm_v4</code></p>
+</details>
+<details><summary>Смена проекции</summary><br> 
+<p><a href="https://mapshaper.org/docs/guides/projections.html" rel="nofollow">https://mapshaper.org/docs/guides/projections.html</a><br>
+... например, чтобы сразу получить красивый <strong>.svg</strong><br>
+выбранного региона или страны ...</p>
+<details><summary>Azimuthal Equidistant</summary><br>
+"типа плоский <strong>глобус</strong>, красивая и хороша под Россию"  
+<div class="highlight highlight-text-shell-session"><pre><span class="pl-c1">-proj +proj=aeqd +lat_0=55 +lon_0=90.5 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs target=* densify</span></pre></div>
+<p>Пример из Britannica Encyclopedia<br>
+<img src="https://aleksandrovskyv.github.io/external/img/britannica_russia.png" alt="Britannica Russia" data-canonical-src="https://aleksandrovskyv.github.io/external/img/britannica_russia.png" style="max-width: 100%;"></p>
+</details>  
+<details><summary>Коническая проекция Ламберта</summary><br>
+"типа плоский <strong>полюс</strong>"
+<div class="highlight highlight-text-shell-session"><pre><span class="pl-c1">-proj +proj=lcc +lat_1=50 +lat_2=70 +lat_0=0 +lon_0=100 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs target=* densify</span></pre></div>
+<br>
+<img src="https://aleksandrovskyv.github.io/external/img/lambert_conformal_conic_russia.png" alt="Lambert Conformal Conic Russia" data-canonical-src="https://aleksandrovskyv.github.io/external/img/lambert_conformal_conic_russia.png" style="max-width: 100%;">
+</details>  
+<details><summary>Равновеликая коническая проекция Альберса</summary><br>
+"идеально сохраняет пропорции площадей объектов"
+<div class="highlight highlight-text-shell-session"><pre><span class="pl-c1">-proj +proj=aea +lat_1=52 +lat_2=64 +lat_0=0 +lon_0=105 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs target=*</span></pre></div>
+<p>Разницу не видишь? А она есть!<br>
+<img src="https://aleksandrovskyv.github.io/external/img/albers_equal_area_conic_russia.png" alt="Albers Equal Conic Russia" data-canonical-src="https://aleksandrovskyv.github.io/external/img/albers_equal_area_conic_russia.png" style="max-width: 100%;"></p>
+</details><br>
+<p>Для перевода в Меркатор: <code>-proj webmercator target=*</code><br>
+Чтобы вернуть равнопромежуточную: <code>-proj wgs84 target=*</code></p>
+<p><strong>НО</strong>, так лучше не делать и вернуться через <strong>undo</strong>, т.к...</p>
+<blockquote>
+<p>Флаг <strong><code>densify</code></strong> «шинкует» длинные прямые отрезки.<br>
+И при переходе в другую проекцию, дуга нормально отображается, не ломаясь.<br>
+Стоит делать поправку о "возврате через команду" - некоторые точки могут сместится.<br>
+Как пример "Россия" поломается в стыке при возврате в равнопромежуточную.</p>
+</blockquote>
+</details>
+<details><summary>Заливка регионов... цветом</summary><br> 
+<p>Покраска конкретной страны цветом <code>#ff7300</code>:</p>
+<p><code>-style fill="#ff7300" where="(typeof admin !== 'undefined' ? admin : (typeof ADMIN !== 'undefined' ? ADMIN : (typeof Admin !== 'undefined' ? Admin : ''))) == 'Russia'" target=ne_10m_admin_0_countries</code></p>
+<p>Покраска конкретной в <code>#ff7300</code>, остальные в <code>#d2c9bc</code>:</p>
+<p><code>-style fill="(typeof admin !== 'undefined' ? admin : (typeof ADMIN !== 'undefined' ? ADMIN : (typeof Admin !== 'undefined' ? Admin : ''))) == 'Russia' ? '#ff7300' : '#d2c9bc'" target=ne_10m_admin_0_countries</code></p>
+</details>
+<details><summary>Добавление данных</summary><br> 
+<p>Можно просто нарисовать в <a href="https://geojson.io/" rel="nofollow">https://geojson.io/</a></p>
+<p>Можно хардкорно используя c4d:</p>
+<ol start="0">
+<li>экспортировать svg из mapshaper в нужной проекции</li>
+<li>Расставить точки &gt; structure &gt; export ASCII &gt; прогнать через <a href="https://github.com/AleksandrovskyV/python/tree/main/utils/prototype/ascii_to_csv">python</a>
+</li>
+<li>Загрузить в Mapshaper и использовать команду, что задаст этим точкам нужную проекцию, как пример:<br>
+<code>-proj from="+proj=aea +lat_1=52 +lat_2=64 +lat_0=0 +lon_0=105 +x_0=0 +y_0=0 +ellps=WGS84 +datum=WGS84 +units=m +no_defs"</code>
+</li>
+</ol>
+</details>
+<details><summary>Сборка CLI</summary><br> 
+<ol>
+<li>Я клонировал репу используя <strong>Github Desktop</strong>
+</li>
+<li>Из этой папки вызыва cmd и вводил</li>
+<li><code>npm install</code></li>
+<li><code>npm run build</code></li>
+<li><code>npm run dev</code></li>
+<li>Создаётся папка <strong>www</strong>, ищешь <strong>index.html</strong> &gt; тыкаешь в него</li>
+</ol>
+</details>
+<details><summary>Нюансы</summary><br> 
+<p>- Я столкнулся с проблемами экспорта растровых <strong>.geotiff</strong><br>
+- Также возникли проблемы пробуя писать точки объектов в <strong>.svg</strong></p>
+</details><br>
+<p>Я мог собрать CLI и вроде-как использовать Mapshaper напрямую из Houdini. Но времени, понимания и сил не хватило.<br>
+Имея на руках кастомный парсер .svg в Houdini, мой пайплайн экспорта из Mapshaper состоял из
+плохой стратегии.<br>
+Но также есть правильная, поэтому прикладываю обе.</p>
+<details><summary>Плохая стратегия</summary><br>
+<p>Вшить нужные данные <strong>.dbf</strong> внутрь <strong>.svg</strong>, записав только необходимое.<br>
+Вот пример структуры svg файла сохраняемого из Mapshaper:</p>
+<div class="highlight highlight-text-xml-svg"><pre>&lt;<span class="pl-ent">g</span> <span class="pl-e">id</span>=<span class="pl-s"><span class="pl-pds">"</span>ne_10m_admin_0_countries<span class="pl-pds">"</span></span> &gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> /&gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> /&gt;
+&lt;/<span class="pl-ent">g</span>&gt;
+&lt;<span class="pl-ent">g</span> <span class="pl-e">id</span>=<span class="pl-s"><span class="pl-pds">"</span>ne_110m_graticules_30<span class="pl-pds">"</span></span> &gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> /&gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> /&gt;
+&lt;/<span class="pl-ent">g</span>&gt;</pre></div>
+<details><summary>Добавление туда &lt;id&gt;</summary><br>
+<p>... допустим, чтобы <strong>в Adobe Illustrator</strong> были корректные имена слоёв...</p>
+<ol>
+<li>Вводим консольную команду, что добавляет контурам кастомный атрибут <code>uname</code>,<br>
+и копирует в него значение из <code>.dbf</code> таблицы</li>
+</ol>
+<pre><code>-each "var raw_n = typeof name !== 'undefined' ? name : (typeof NAME !== 'undefined' ? NAME : '0'); uname = String(raw_n).replace(/ /g, '_');" target=ne_10m_admin_0_countries
+</code></pre>
+<ol start="2">
+<li>Указываем атрибут в окне <code>export</code>, в графе <code>command line option</code>:</li>
+</ol>
+<div class="highlight highlight-source-batchfile"><pre>id-field=uname</pre></div>
+<ol start="3">
+<li>Получаем такой <strong>.svg</strong>
+</li>
+</ol>
+<div class="highlight highlight-text-xml-svg"><pre>&lt;<span class="pl-ent">g</span> <span class="pl-e">id</span>=<span class="pl-s"><span class="pl-pds">"</span>ne_10m_admin_0_countries<span class="pl-pds">"</span></span> &gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-e">id</span>=<span class="pl-s"><span class="pl-pds">"</span>russia<span class="pl-pds">"</span></span>/&gt;
+&lt;/<span class="pl-ent">g</span>&gt;</pre></div>
+<hr>
+</details>
+<details><summary>Добавление туда &lt;data&gt;</summary><br>
+<p>Также можно протащить и другие данные таблицы <code>.dbf</code><br>
+Думаю, что рационально использовать тег <code>&lt;data&gt;</code>, вместо <code>&lt;id&gt;</code></p>
+<ol>
+<li>
+<p>Закидываем в <strong>mapshaper</strong> файлы:<br>
+<code>ne_110m_graticules_30.shp</code><br>
+<code>ne_110m_wgs84_bounding_box.shp</code><br>
+<code>ne_10m_admin_0_countries.shp</code><br>
+<code>ne_10m_admin_0_countries.dbf</code></p>
+</li>
+<li>
+<p>Добавляем слоям  <code>ne_110m_graticules_30</code> <strong>и</strong> <code>ne_110m_wgs84_bounding_box</code><br>
+кастомный атрибут <strong>uattr</strong>, где "-42" мной взятая случайная цифра:<br>
+<code>-each "uattr = 'guide|-42'" target=ne_110m_graticules_30,ne_110m_wgs84_bounding_box</code></p>
+</li>
+<li>
+<p>Чтобы bbox при экспорте <strong>svg</strong> не перекрыл карту своей черной заливкой:<br>
+<code>-style fill="none" fill-opacity=0 target=ne_110m_wgs84_bounding_box</code></p>
+</li>
+<li>
+<p>Красим страны в <code>ne_10m_admin_0_countries</code> случайным цветом:</p>
+</li>
+</ol>
+<div class="highlight highlight-source-shell"><pre>-each "var layer = this.layer; if (!layer.idxMap) { layer.idxMap = {}; layer.cnt = 0; } var adm = typeof admin !== 'undefined' ? admin : (typeof ADMIN !== 'undefined' ? ADMIN : (typeof Admin !== 'undefined' ? Admin : this.id)); if (!(adm in layer.idxMap)) { layer.idxMap[adm] = layer.cnt++; } var uid = layer.idxMap[adm]; var h = (uid * 0.618033988749895) % 1; var s = 0.6, l = 0.75; var q = l &lt; 0.5 ? l * (1 + s) : l + s - l * s; var p = 2 * l - q; function q2r(p, q, t){ if(t &lt; 0) t += 1; if(t &gt; 1) t -= 1; if(t &lt; 1/6) return p + (q - p) * 6 * t; if(t &lt; 1/2) return q; if(t &lt; 2/3) return p + (q - p) * (2/3 - t) * 6; return p; } var r = q2r(p, q, h + 1/3), g = q2r(p, q, h), b = q2r(p, q, h - 1/3); var hx = function(c){ var x = Math.round(c * 255).toString(16); return x.length == 1 ? '0' + x : x; }; fill = '#' + hx(r) + hx(g) + hx(b); var raw_n = typeof name !== 'undefined' ? name : (typeof NAME !== 'undefined' ? NAME : '0'); var uname = String(raw_n).replace(/ /g, '_'); var a1 = typeof adm1_code !== 'undefined' ? adm1_code : (typeof ADM1_CODE !== 'undefined' ? ADM1_CODE : '0'); var iso = typeof iso_3166_2 !== 'undefined' ? iso_3166_2 : (typeof ISO_3166_2 !== 'undefined' ? ISO_3166_2 : '0'); var wd = typeof wikidataid !== 'undefined' ? wikidataid : (typeof WIKIDATAID !== 'undefined' ? WIKIDATAID : '0'); uattr = 'admin' +'|'+ wd +'|'+ uname +'|'+ uid +'|'+ a1 + '|' + iso;" target=ne_10m_admin_0_countries</pre></div>
+<ol start="5">
+<li>
+<p>Указываем атрибут в окне <code>export</code>, в графе <code>command line option</code>:<br>
+<code>svg-data=uattr</code></p>
+</li>
+<li>
+<p>Получаем такой такой <strong>.svg</strong></p>
+</li>
+</ol>
+<div class="highlight highlight-text-xml-svg"><pre>&lt;<span class="pl-ent">g</span> <span class="pl-e">id</span>=<span class="pl-s"><span class="pl-pds">"</span>ne_10m_admin_0_countries<span class="pl-pds">"</span></span> &gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-e">data-uattr</span>=<span class="pl-s"><span class="pl-pds">"</span>admin|Q184|Belarus|34<span class="pl-pds">"</span></span>/&gt;
+    &lt;<span class="pl-ent">path</span> <span class="pl-e">d</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-e">data-uattr</span>=<span class="pl-s"><span class="pl-pds">"</span>admin|Q159|Russia|47<span class="pl-pds">"</span></span>/&gt;
+&lt;/<span class="pl-ent">g</span>&gt;</pre></div>
+<p>Где <strong>uattr</strong> это строка <code>type|wikidataid|uname|uid</code> с данными:<br>
+<code>type</code>       - у меридиан и bbox свой, у admin другой<br>
+<code>wikidataid</code> - удобен для поиска объекта в OSM данных<br>
+<code>uname</code>      - имя страны<br>
+<code>uid</code>        - уникальный index для каждой страны</p>
+</details>
+<details><summary>И как итогом под Houdini...</summary><br> 
+<p>Вот файлы: <a href="https://raw.githubusercontent.com/AleksandrovskyV/external/main/svg/admin0.svg?download=" rel="nofollow">admin0.svg</a>, <a href="https://raw.githubusercontent.com/AleksandrovskyV/external/main/svg/admin1.svg?download=" rel="nofollow">admin1.svg</a>, <a href="https://raw.githubusercontent.com/AleksandrovskyV/external/main/svg/lines.svg?download=" rel="nofollow">lines.svg</a>, <a href="https://raw.githubusercontent.com/AleksandrovskyV/external/main/svg/waters.svg?download=" rel="nofollow">waters.svg</a><br>
+используемые в приложенном ниже Houdini проекте.<br>
+Ты можешь сразу его скачать...</p>
+<details><summary> хочу узнать сборку!</summary><br> 
+<div class="markdown-heading"><h3 class="heading-element">Main layer...</h3><a id="user-content-main-layer" class="anchor" aria-label="Permalink: Main layer..." href="#main-layer"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h4 class="heading-element">admin1.svg</h4><a id="user-content-admin1svg" class="anchor" aria-label="Permalink: admin1.svg" href="#admin1svg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Я использую файл <code>ne_10m_admin_1_states_provinces.shp</code> + его <code>.dbf</code>, как основной</p>
+<ol start="0">
+<li>
+<p>Закинул файлы:<br>
+<code>ne_110m_wgs84_bounding_box.shp</code>          - bbox<br>
+<code>ne_10m_admin_1_states_provinces.shp</code> - контуры<br>
+<code>ne_10m_admin_1_states_provinces.dbf</code> - база</p>
+</li>
+<li>
+<p>Команда:<br>
+<code>-each "uattr = 'bbox|-44'" -style fill="none" fill-opacity=0 target=ne_110m_wgs84_bounding_box</code></p>
+</li>
+<li>
+<p>Команда:<br>
+<code>-each "var layer = this.layer; if (!layer.idxMap) { layer.idxMap = {}; layer.cnt = 0; } var adm = typeof admin !== 'undefined' ? admin : (typeof ADMIN !== 'undefined' ? ADMIN : (typeof Admin !== 'undefined' ? Admin : this.id)); if (!(adm in layer.idxMap)) { layer.idxMap[adm] = layer.cnt++; } var uid = layer.idxMap[adm]; var h = (uid * 0.618033988749895) % 1; var s = 0.6, l = 0.75; var q = l &lt; 0.5 ? l * (1 + s) : l + s - l * s; var p = 2 * l - q; function q2r(p, q, t){ if(t &lt; 0) t += 1; if(t &gt; 1) t -= 1; if(t &lt; 1/6) return p + (q - p) * 6 * t; if(t &lt; 1/2) return q; if(t &lt; 2/3) return p + (q - p) * (2/3 - t) * 6; return p; } var r = q2r(p, q, h + 1/3), g = q2r(p, q, h), b = q2r(p, q, h - 1/3); var hx = function(c){ var x = Math.round(c * 255).toString(16); return x.length == 1 ? '0' + x : x; }; fill = '#' + hx(r) + hx(g) + hx(b); var raw_n = typeof name !== 'undefined' ? name : (typeof NAME !== 'undefined' ? NAME : '0'); var uname = String(raw_n).replace(/ /g, '_'); var a1 = typeof adm1_code !== 'undefined' ? adm1_code : (typeof ADM1_CODE !== 'undefined' ? ADM1_CODE : '0'); var iso = typeof iso_3166_2 !== 'undefined' ? iso_3166_2 : (typeof ISO_3166_2 !== 'undefined' ? ISO_3166_2 : '0'); var wd = typeof wikidataid !== 'undefined' ? wikidataid : (typeof WIKIDATAID !== 'undefined' ? WIKIDATAID : '0'); uattr = 'admin' +'|'+ wd +'|'+ uname +'|'+ uid +'|'+ a1 + '|' + iso;" target=ne_10m_admin_1_states_provinces </code></p>
+</li>
+<li>
+<p>Export Panel &gt; SVG<br>
+<code>command line option</code>  :  <code>svg-data=uattr</code></p>
+</li>
+</ol>
+<div class="markdown-heading"><h3 class="heading-element">Secondary layers...</h3><a id="user-content-secondary-layers" class="anchor" aria-label="Permalink: Secondary layers..." href="#secondary-layers"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Эти <code>shapefile</code> я просто объединил в отдельные <code>svg</code> файлы, как вспомогательные</p>
+<div class="markdown-heading"><h4 class="heading-element">lines.svg</h4><a id="user-content-linessvg" class="anchor" aria-label="Permalink: lines.svg" href="#linessvg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre><code>-each "uattr = 'lines|0'" target=ne_110m_graticules_30
+-each "uattr = 'lines|1'" target=ne_110m_graticules_15
+-each "uattr = 'lines|2'" target=ne_10m_roads
+-each "uattr = 'lines|3'" target=ne_10m_railroads
+-each "uattr = 'lines|4'" target=ne_10m_admin_0_pacific_groupings
+-each "uattr = 'lines|5'" target=ne_10m_time_zones  
+
+</code></pre>
+<p><code>command line option</code>  :  <code>svg-data=uattr</code></p>
+<div class="markdown-heading"><h4 class="heading-element">waters.svg</h4><a id="user-content-waterssvg" class="anchor" aria-label="Permalink: waters.svg" href="#waterssvg"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Здесь потребовалось расширить базы до:<br>
+<a href="https://www.marineregions.org/downloads.php" rel="nofollow">marineregions.org</a> &amp; <a href="https://github.com/newzealandpaul/Shipping-Lanes/tree/main/data">newzealandpaul</a></p>
+<pre><code>-each "uattr = 'guide|-42' "target=ne_110m_wgs84_bounding_box
+-each "uattr = 'water|0'" target=ne_10m_coastline
+
+-each "uattr = 'water|1'" target=High_Seas_v2
+-each "uattr = 'water|2'" target=Shipping-Lanes-v1
+-each "uattr = 'water|3'" target=ecs_boundaries_v02
+
+-each "uattr = 'water|4'" target=eez_archipelagic_waters_v4
+-each "uattr = 'water|5'" target=eez_internal_waters_v4
+-each "uattr = 'water|6'" target=eez_boundaries_v12
+
+-each "uattr = 'water|7'" target=eez_12nm_v4
+-each "uattr = 'water|8'" target=eez_24nm_v4
+
+-each "uattr = 'water|9'" target=ne_10m_admin_0_boundary_lines_maritime_indicator_chn
+-each "uattr = 'water|9'" target=ne_10m_admin_0_boundary_lines_maritime_indicator
+
+-style fill="none" fill-opacity=0 target=ne_110m_wgs84_bounding_box
+-style fill="none" fill-opacity=0 target=High_Seas_v2,eez_12nm_v4,eez_24nm_v4
+-style fill="none" fill-opacity=0 target=eez_archipelagic_waters_v4
+</code></pre>
+<p><code>command line option</code>  :  <code>svg-data=uattr</code></p>
+</details>
+</details>
+<div class="markdown-heading"><h2 class="heading-element">...</h2><a id="" class="anchor" aria-label="Permalink: ..." href="#"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+</details>
+<details><summary>Хорошая стратегия</summary><br>
+<p>- Вектор <strong>.shp</strong> сохраняешь в <strong>.svg</strong><br>
+- Данные  <strong>.dbf</strong> сохраняешь в <strong>.csv</strong></p>
+<p>И сопоставляешь в Houdini...</p>
+</details>
+<hr>
+</details>
+<details><summary>2. Вспомогательные метки</summary><br>
+<p>Точки для положения меток (города, станции метро, аэропорты) я получаю из OSM используя <a href="https://overpass-turbo.eu/" rel="nofollow">overpass</a>...<br>
+Делаю это вручную через сайт, хотя можно и через python скрипты, что лежат в папке проекта.<br>
+
+<p>Если нет доступа к публичному и часто упоминаемому, то вот её родной <a href="https://maps.mail.ru/osm/tools/overpass/" rel="nofollow">вариант</a><br>
+А узнать подробности <strong>overpass</strong> можно в этой русскоязычной <a href="https://habr.com/ru/companies/vk/articles/591879/" rel="nofollow">статье</a></p>
+<hr>
+</details>
+<details><summary>3. Проект Houdini</summary><br>
+<p>Я собрал шаблонный <a href="https://raw.githubusercontent.com/AleksandrovskyV/hip/main/projects/houdiny_globe.zip?download="><strong>hip</strong></a> проект, чтобы не бегать лишний раз на <strong>naturalearthdata</strong>,<br>
+где внутри можно обнаружить такие подготовленные <strong>svg</strong>:</p>
+<img src="https://aleksandrovskyv.github.io/external/img/hip_svgs_preview.png" alt="Houdini SVG Parsing Previews" data-canonical-src="https://aleksandrovskyv.github.io/external/img/hip_svgs_preview.png" style="max-width: 100%;">
+<p>Из него можно понять, как делается парсинг svg, сворачивание в глобус и что отправляется <strong>.abc</strong> в Cinema 4D<br>
+Также в нём можно найти ноду для равномерной скорости отрисовки каких-либо путей...</p>
+<p>Я лишь обращу внимание на нестандартное использование уже подготовленных слоёв.<br>
+Например, вот моя попытка добавить разбиение сетапом от <a href="https://github.com/jhorikawa">jhorikawa_err</a>:</p>
+
+<div class="sketchfab-embed-wrapper" style="width: 100%;">
+  <iframe 
+    title="GLOBE" 
+    frameborder="0" 
+    allowfullscreen 
+    mozallowfullscreen="true" 
+    webkitallowfullscreen="true" 
+    allow="autoplay; fullscreen; xr-spatial-tracking" 
+    xr-spatial-tracking 
+    execution-while-out-of-viewport 
+    execution-while-not-rendered 
+    web-share 
+    width="100%" 
+    height="480" 
+    src="https://sketchfab.com/models/7f19d53a56444fc5865a7b6f06996345/embed?ui_theme=dark">
+  </iframe>
+  <p style="font-size: 13px; font-weight: normal; margin: 5px; color: #4A4A4A;">
+    <a href="https://sketchfab.com/3d-models/globe-7f19d53a56444fc5865a7b6f06996345" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;">GLOBE</a> by 
+    <a href="https://sketchfab.com/aleksandrovsky" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;">Виктор Александровский</a> on 
+    <a href="https://sketchfab.com" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;">Sketchfab</a>
+  </p>
+</div>
+
+<hr>
+</details>
+<details><summary>4. И напоследок...</summary><br><br>
+<p>Статичный или анимированный <strong>.abc</strong> я отправляю в Cinema 4D,<br>
+так как мне привычнее визуализировать в ней.</p><br>
+<p><strong>Bend`s в Cinema 4D</strong></p>
+<p>Если выгонять равнопромежуточную, то используя несколько деформеров,<br>
+можно <a href="https://raw.githubusercontent.com/AleksandrovskyV/c4d/main/vsky.projects/map_deform.zip?download=">собрать</a> специальную версию для плоскоземельщиков...</p>
+<video style="width: 100%; height: auto; display: block;" autoplay muted loop playsinline poster="./assets/f.jpg">
+  <source src="file:///C:/Users/PC05/Desktop/bordermap/map_deform_c4d.mp4" type="video/mp4">
+</video>
+<p>Или же "условно" натянуть на какую-то другую проекцию...</p><br><br>
+<p><strong>Вспомогательный растр...</strong><br><br>
+Для общих планов достаточно <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/" rel="nofollow">этих</a> и <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/" rel="nofollow">этих</a> картинок с маленьким разрешением.<br>
+Cайт "science.nasa.gov" запре... но сами тайлы отдаются на полной скорости без <strong>VPN</strong></p><br>
+<p><strong>Особенности работы с .abc</strong></p>
+<p>Кажется все знают уже, или не?</p>
+<ol>
+<li>Из Houdini, чтобы сохранить атрибут цвета <strong>@Cd</strong>, он должен быть на точках</li>
+<li>Чтобы получить иерархию в C4D глянь в spath ноды, и проверь галку <strong>Build Hierarhy</strong> в rop_fbx</li>
+<li>Сохранить в одном alembic одновременно точки и геометрию, вроде, нельзя</li>
+<li>Polylines, определяются в C4D как Splines, на которые можно кинуть Octane Tags</li>
+<li>Метод дровосека: polylines&gt;sweep и points&gt;sphere. Быстро и стабильно, если под ракурс</li>
+<li>Чем меньше отдельных файлов alembic на один логический объект в сцене, тем лучше...</li>
+<li>Что возможно, увы, не всегда...</li>
+</ol>
+<hr>
+</details>
+
+</body>
+</html>
+            
